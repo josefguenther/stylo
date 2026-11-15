@@ -766,6 +766,13 @@ pub enum DominantBaseline {
     TextTop,
 }
 
+/// Whether `-moz-middle-with-baseline` parses: in the Gecko build. A Servo build has the value
+/// for the `align` attribute's presentational hint, which builds the declaration itself, and
+/// never parses it from a style sheet.
+fn moz_middle_with_baseline_enabled(_: &ParserContext) -> bool {
+    cfg!(feature = "gecko")
+}
+
 fn alignment_baseline_all_values_enabled(_: &ParserContext) -> bool {
     crate::pref!(
         "layout.css.alignment-baseline.all-values.enabled",
@@ -820,7 +827,7 @@ pub enum AlignmentBaseline {
     /// Use the text-over baseline.
     TextTop,
     /// Used to implement the deprecated "align=middle" attribute for HTML img elements.
-    #[cfg(feature = "gecko")]
+    #[parse(condition = "moz_middle_with_baseline_enabled")]
     MozMiddleWithBaseline,
 }
 

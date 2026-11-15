@@ -1960,11 +1960,24 @@ mod tests {
             serialized("vertical-align: central"),
             "vertical-align: central;"
         );
-        // Gecko's value for the `align=middle` attribute stays Gecko's.
+        // The value for the `align=middle` attribute is built as a declaration, never parsed.
         assert_eq!(
             parsed_declarations("alignment-baseline: -moz-middle-with-baseline"),
             0
         );
+        assert_eq!(
+            parsed_declarations("vertical-align: -moz-middle-with-baseline"),
+            0
+        );
+        let built = super::declaration_block::PropertyDeclarationBlock::with_one(
+            super::PropertyDeclaration::AlignmentBaseline(
+                crate::values::specified::AlignmentBaseline::MozMiddleWithBaseline,
+            ),
+            super::declaration_block::Importance::Normal,
+        );
+        let mut css = String::new();
+        built.to_css(&mut css).unwrap();
+        assert_eq!(css, "alignment-baseline: -moz-middle-with-baseline;");
         assert!(enabled("alignment-baseline"));
     }
 
